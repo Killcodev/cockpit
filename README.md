@@ -1,0 +1,41 @@
+# Cockpit Project
+
+## Introduction
+
+This is a story of the cockpit project.
+Not only is this a coding project, but an attempt at wrapping my life around a framework.
+This will hopefully include all major aspects that life is composed of, such as planning, finances, etc.
+
+I intend for this readme file to be a journal for the creation of this project, rather than a regular documentation.
+
+## Begining
+
+I decided I will be using **DDEV** and **Symfony** for this project, as I'm already somewhat familiar with them.
+
+So I begin... 
+
+Just as the [DDEV documentation for Symfony](https://docs.ddev.com/en/stable/users/quickstart/#symfony) quickstart describes
+
+```
+mkdir cockpit
+cd cockpit
+ddev config --project-type=symfony --docroot=public
+ddev composer create-project symfony/skeleton
+ddev composer require webapp
+```
+```
+Do you want to include Docker configuration from recipes?
+[x] No permanently, never ask again for this project
+```
+
+Next, obviously let's make it a git repository
+
+```
+git init
+git remote add origin https://github.com/Killcodev/cockpit.git
+git add .
+git commit -m "Initial commit, Symfony project structure and README"
+git push
+```
+
+
