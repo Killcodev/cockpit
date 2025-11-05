@@ -8,11 +8,11 @@ This will hopefully include all major aspects that life is composed of, such as 
 
 I intend for this readme file to be a journal for the creation of this project, rather than a regular documentation.
 
-## Begining
+## Initialization
 
 I decided I will be using **DDEV** and **Symfony** for this project, as I'm already somewhat familiar with them.
 
-So I begin... 
+So I begin...
 
 Just as the [DDEV documentation for Symfony](https://docs.ddev.com/en/stable/users/quickstart/#symfony) quickstart describes
 
@@ -38,4 +38,26 @@ git commit -m "Initial commit, Symfony project structure and README"
 git push
 ```
 
+There we go, the project has been initialized.
+Let's start developing.
 
+## Entities
+
+I decided to begin with creating **User**
+
+`ddev console make:user`
+
+Boom! User exists.
+Now for some entities. One of the basic functionalities of the project will be task management. I intend the app to have a built in **Kanban Board System**. Related objects are:
+**Board**, **Column**, **Task**.
+
+```
+ddev console make:entity Board
+ddev console make:entity Column
+ddev console make:entity Task
+```
+
+```
+ddev console make:migration
+ddev console doctrine:migrations:migrate
+```
