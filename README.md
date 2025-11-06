@@ -117,3 +117,20 @@ I decide to add **phpMyAdmin** for convenience.
     ports:
       - "8081:80"
 ```
+
+## User addition
+
+For now our database stays empty. We need to be able to add User to even start working on the app, later we will focus on seeding the database with boards, columns and tasks, but User addition is essential
+
+`ddev console make:command app:create-user`
+
+This creates `src/Command/CreateUserCommand.php`, we modify it and now we're able to add our first **User** by using a command
+
+```
+php bin/console app:create-user "email" "username" "password"
+
+Output:
+[OK] User created: email=mapinjo@gmail.com, username=Maciek, roles=ROLE_USER
+```
+
+Success! We now have our first user!
