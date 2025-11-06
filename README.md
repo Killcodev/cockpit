@@ -61,3 +61,59 @@ ddev console make:entity Task
 ddev console make:migration
 ddev console doctrine:migrations:migrate
 ```
+
+Entities have the following structure:
+
+### 🧑‍💼User
+| Field    | Type         | Constraints                 |
+| -------- | ------------ | --------------------------- |
+| id       | INT          | AUTO_INCREMENT, PRIMARY KEY |
+| email    | VARCHAR(180) | NOT NULL, UNIQUE            |
+| roles    | JSON         | NOT NULL                    |
+| password | VARCHAR(255) | NOT NULL                    |
+| username | VARCHAR(50)  | NOT NULL                    |
+
+### 🗂️Board
+| Field       | Type         | Constraints                       |
+| ----------- | ------------ | --------------------------------- |
+| id          | INT          | AUTO_INCREMENT, PRIMARY KEY       |
+| owner_id    | INT          | NOT NULL, FOREIGN KEY → `user.id` |
+| name        | VARCHAR(120) | NOT NULL                          |
+| description | LONGTEXT     | DEFAULT NULL                      |
+
+### 📊Column
+| Field    | Type        | Constraints                        |
+| -------- | ----------- | ---------------------------------- |
+| id       | INT         | AUTO_INCREMENT, PRIMARY KEY        |
+| board_id | INT         | NOT NULL, FOREIGN KEY → `board.id` |
+| name     | VARCHAR(80) | NOT NULL                           |
+| position | SMALLINT    | NOT NULL                           |
+
+### ✅Task
+| Field            | Type         | Constraints                             |
+| ---------------- | ------------ | --------------------------------------- |
+| id               | INT          | AUTO_INCREMENT, PRIMARY KEY             |
+| user_id          | INT          | DEFAULT NULL, FOREIGN KEY → `user.id`   |
+| board_id         | INT          | DEFAULT NULL, FOREIGN KEY → `board.id`  |
+| board_column_id  | INT          | DEFAULT NULL, FOREIGN KEY → `column.id` |
+| title            | VARCHAR(160) | NOT NULL                                |
+| description      | LONGTEXT     | DEFAULT NULL                            |
+| priority         | SMALLINT     | NOT NULL                                |
+| due_at           | DATETIME     | DEFAULT NULL                            |
+| labels           | JSON         | DEFAULT NULL                            |
+| estimate_minutes | INT          | DEFAULT NULL                            |
+| created_at       | DATETIME     | NOT NULL                                |
+| updated_at       | DATETIME     | NOT NULL                                |
+
+## PHPMYADMIN
+
+I decide to add **phpMyAdmin** for convenience.
+
+`ddev get ddev/ddev-phpmyadmin`
+
+```
+.ddev/docker-compose.phpmyadmin.yaml
+...
+    ports:
+      - "8081:80"
+```
