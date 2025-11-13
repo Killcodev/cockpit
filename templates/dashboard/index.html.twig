@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block body %}
+    <section class="page-header">
+        <p class="eyebrow">Welcome back</p>
+        <h1>Let’s start building your Cockpit.</h1>
+        <p class="lead">
+            This space will soon surface high-level stats about users, boards, columns, and tasks.
+        </p>
+    </section>
+
+    <section class="card-grid">
+        <article class="card">
+            <h2>Team Overview</h2>
+            <p>Keep an eye on members and boards. Metrics will appear here as data comes online.</p>
+        </article>
+        <article class="card">
+            <h2>Next Actions</h2>
+            <ul>
+                <li>Connect task workflow</li>
+                <li>Track column progress</li>
+                <li>Invite collaborators</li>
+            </ul>
+        </article>
+    </section>
+{% endblock %}

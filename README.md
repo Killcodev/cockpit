@@ -134,3 +134,36 @@ Output:
 ```
 
 Success! We now have our first user!
+
+
+## Creating the page
+
+With some basic entities ready, it's time to create the basis for the application.
+I will first create the welcome page and the task page, each will be represented by
+it's corresponding controller and twig file.
+
+There will be persisting header, and a sidebar for navigation, rendered inside the `base.html.twig`.
+
+The following files were added:
+
+```
+src/Controller/Dashboard
+src/
+  Controller/
+    DashboardController.php
+    TaskController.php
+
+templates/
+  base.html.twig
+  _partials/
+    header.html.twig
+    sidebar.html.twig
+  dashboard/
+    index.html.twig
+  task/
+    index.html.twig
+
+assets/
+  styles/
+    layout.css
+```

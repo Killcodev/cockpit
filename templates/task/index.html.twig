@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tasks{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <p class="eyebrow">Operations</p>
+        <h1>Tasks</h1>
+        <p class="lead">Plan and follow the work across every board. Task management features will land here shortly.</p>
+    </header>
+
+    <section class="toolbar">
+        <button class="btn btn-primary" type="button">+ New Task</button>
+    </section>
+
+    <section class="card empty-state">
+        <h2>No tasks yet</h2>
+        <p>Use the toolbar above to start adding tasks once the workflow is ready.</p>
+    </section>
+{% endblock %}

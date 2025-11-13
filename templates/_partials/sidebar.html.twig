@@ -1,0 +1,26 @@
+{% set currentRoute = app.request.attributes.get('_route') %}
+
+<nav class="sidebar-nav" aria-label="Primary navigation">
+    <ul class="sidebar-nav__list">
+        <li>
+            {% set isDashboard = currentRoute == 'app_dashboard' %}
+            <a
+                href="{{ path('app_dashboard') }}"
+                class="sidebar-link{{ isDashboard ? ' is-active' : '' }}"
+                {% if isDashboard %}aria-current="page"{% endif %}
+            >
+                Dashboard
+            </a>
+        </li>
+        <li>
+            {% set isTasks = currentRoute starts with 'app_task_' %}
+            <a
+                href="{{ path('app_task_index') }}"
+                class="sidebar-link{{ isTasks ? ' is-active' : '' }}"
+                {% if isTasks %}aria-current="page"{% endif %}
+            >
+                Tasks
+            </a>
+        </li>
+    </ul>
+</nav>
