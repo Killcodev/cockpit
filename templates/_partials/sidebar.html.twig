@@ -1,26 +1,49 @@
 {% set currentRoute = app.request.attributes.get('_route') %}
+{% set boardsList = boards ?? [] %}
+{% set currentBoardId = app.request.attributes.get('id') %}
 
-<nav class="sidebar-nav" aria-label="Primary navigation">
-    <ul class="sidebar-nav__list">
-        <li>
-            {% set isDashboard = currentRoute == 'app_dashboard' %}
-            <a
-                href="{{ path('app_dashboard') }}"
-                class="sidebar-link{{ isDashboard ? ' is-active' : '' }}"
-                {% if isDashboard %}aria-current="page"{% endif %}
-            >
-                Dashboard
-            </a>
-        </li>
-        <li>
-            {% set isTasks = currentRoute starts with 'app_task_' %}
-            <a
-                href="{{ path('app_task_index') }}"
-                class="sidebar-link{{ isTasks ? ' is-active' : '' }}"
-                {% if isTasks %}aria-current="page"{% endif %}
-            >
-                Tasks
-            </a>
-        </li>
-    </ul>
+<nav class="sidebar-nav" aria-label="Boards navigation">
+    {% if currentRoute starts with 'app_task_' %}
+        <div class="sidebar-section">
+            <a href="{{ path('app_task_index') }}" class="sidebar-link{{ currentRoute == 'app_task_index' ? ' is-active' : '' }}">Backlog</a>
+        </div>
+
+        <div class="sidebar-separator" role="presentation"></div>
+
+        <div class="sidebar-board-add">
+            <button type="button" class="sidebar-add-button" data-toggle="board-form" aria-expanded="false" aria-controls="sidebar-board-form">+ New board</button>
+            <form id="sidebar-board-form" class="sidebar-add-form" action="{{ path('app_task_board_create') }}" method="post" data-target="board-form">
+                <label class="sr-only" for="sidebar-board-name">Board name</label>
+                <input id="sidebar-board-name" type="text" name="name" required class="form-control form-control--small" placeholder="Name this board and press Enter">
+            </form>
+        </div>
+
+        <ul class="sidebar-nav__list sidebar-board-list">
+            {% if boardsList is empty %}
+                <li class="sidebar-empty">No boards yet</li>
+            {% else %}
+                {% for board in boardsList %}
+                    {% set isCurrentBoard = currentRoute == 'app_task_board_show' and currentBoardId == board.id %}
+                    <li>
+                        <a
+                            href="{{ path('app_task_board_show', {id: board.id}) }}"
+                            class="sidebar-link{{ isCurrentBoard ? ' is-active' : '' }}"
+                            {% if isCurrentBoard %}aria-current="page"{% endif %}
+                        >
+                            {{ board.name }}
+                        </a>
+                    </li>
+                {% endfor %}
+            {% endif %}
+        </ul>
+    {% else %}
+        <ul class="sidebar-nav__list">
+            <li>
+                <a href="{{ path('app_dashboard') }}" class="sidebar-link{{ currentRoute == 'app_dashboard' ? ' is-active' : '' }}">Dashboard</a>
+            </li>
+            <li>
+                <a href="{{ path('app_task_index') }}" class="sidebar-link">Tasks</a>
+            </li>
+        </ul>
+    {% endif %}
 </nav>

@@ -2,15 +2,283 @@
 
 namespace App\Controller;
 
+use App\Entity\Board;
+use App\Entity\Column;
+use App\Entity\Task;
+use App\Repository\BoardRepository;
+use App\Repository\ColumnRepository;
+use App\Repository\TaskRepository;
+use App\Repository\UserRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
 
 class TaskController extends AbstractController
 {
     #[Route(path: '/tasks', name: 'app_task_index', methods: ['GET'])]
-    public function index(): Response
+    public function backlog(BoardRepository $boardRepository, TaskRepository $taskRepository): Response
     {
-        return $this->render('task/index.html.twig');
+        $boards = $boardRepository->findBy([], ['id' => 'DESC']);
+        $backlogTasks = $taskRepository->findBy(['board' => null, 'boardColumn' => null], ['position' => 'ASC', 'id' => 'ASC']);
+
+        return $this->render('task/index.html.twig', [
+            'boards' => $boards,
+            'backlogTasks' => $backlogTasks,
+        ]);
+    }
+
+    #[Route(path: '/tasks/boards', name: 'app_task_board_create', methods: ['POST'])]
+    public function createBoard(Request $request, EntityManagerInterface $entityManager, UserRepository $userRepository): RedirectResponse
+    {
+        $name = trim((string) $request->request->get('name'));
+        $description = trim((string) $request->request->get('description'));
+
+        if ($name === '') {
+            $this->addFlash('error', 'Give your board a name before creating it.');
+
+            return $this->redirectToRoute('app_task_index');
+        }
+
+        $owner = $this->getUser();
+        if (!$owner) {
+            $owner = $userRepository->findOneBy([]);
+        }
+
+        if (!$owner) {
+            $this->addFlash('error', 'You need at least one user before creating a board.');
+
+            return $this->redirectToRoute('app_task_index');
+        }
+
+        $board = (new Board())
+            ->setName($name)
+            ->setDescription($description !== '' ? $description : null)
+            ->setOwner($owner);
+
+        $entityManager->persist($board);
+        $entityManager->flush();
+
+        $this->addFlash('success', sprintf('Board "%s" created.', $board->getName()));
+
+        return $this->redirectToRoute('app_task_board_show', ['id' => $board->getId()]);
+    }
+
+    #[Route(path: '/tasks/boards/{id}', name: 'app_task_board_show', methods: ['GET'])]
+    public function showBoard(
+        Board $board,
+        ColumnRepository $columnRepository,
+        TaskRepository $taskRepository,
+        BoardRepository $boardRepository
+    ): Response {
+        $columns = $columnRepository->findBy(['board' => $board], ['position' => 'ASC']);
+        $tasksByColumn = [];
+
+        foreach ($columns as $column) {
+            $tasksByColumn[$column->getId()] = $taskRepository->findBy(
+                ['boardColumn' => $column],
+                ['position' => 'ASC', 'id' => 'ASC']
+            );
+        }
+
+        return $this->render('task/board.html.twig', [
+            'board' => $board,
+            'columns' => $columns,
+            'tasksByColumn' => $tasksByColumn,
+            'boards' => $boardRepository->findBy([], ['id' => 'DESC']),
+        ]);
+    }
+
+    #[Route(path: '/tasks/boards/{id}/columns', name: 'app_task_column_create', methods: ['POST'])]
+    public function createColumn(Board $board, Request $request, EntityManagerInterface $entityManager): RedirectResponse
+    {
+        $name = trim((string) $request->request->get('name'));
+
+        if ($name === '') {
+            $this->addFlash('error', 'Column name is required.');
+
+            return $this->redirectToRoute('app_task_board_show', ['id' => $board->getId()]);
+        }
+
+        $existingPositions = array_map(
+            static fn (Column $column) => $column->getPosition() ?? 0,
+            $board->getColumns()->toArray()
+        );
+        $nextPosition = empty($existingPositions) ? 1 : max($existingPositions) + 1;
+
+        $column = (new Column())
+            ->setBoard($board)
+            ->setName($name)
+            ->setPosition($nextPosition);
+
+        $entityManager->persist($column);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Column created.');
+
+        return $this->redirectToRoute('app_task_board_show', ['id' => $board->getId()]);
+    }
+
+    #[Route(path: '/tasks/create', name: 'app_task_create', methods: ['POST'])]
+    public function createTask(
+        Request $request,
+        BoardRepository $boardRepository,
+        ColumnRepository $columnRepository,
+        EntityManagerInterface $entityManager,
+        TaskRepository $taskRepository
+    ): RedirectResponse {
+        $title = trim((string) $request->request->get('title'));
+        $description = trim((string) $request->request->get('description'));
+        $priority = (int) $request->request->get('priority', 2);
+        $boardId = $request->request->get('board_id');
+        $columnId = $request->request->get('column_id');
+
+        if ($title === '') {
+            $this->addFlash('error', 'Task title is required.');
+
+            return $this->redirectAfterTaskAction($boardId ? (int) $boardId : null);
+        }
+
+        $board = null;
+        $column = null;
+
+        if ($boardId) {
+            $board = $boardRepository->find($boardId);
+        }
+
+        if ($columnId) {
+            $column = $columnRepository->find($columnId);
+            if ($board && $column && $column->getBoard()->getId() !== $board->getId()) {
+                $column = null;
+            } elseif (!$board && $column) {
+                $board = $column->getBoard();
+            }
+        }
+
+        $now = new \DateTimeImmutable();
+
+        $nextPosition = $this->getNextPosition($taskRepository, $board, $column);
+
+        $task = (new Task())
+            ->setTitle($title)
+            ->setDescription($description !== '' ? $description : null)
+            ->setPriority($priority ?: 1)
+            ->setCreatedAt($now)
+            ->setUpdatedAt($now)
+            ->setPosition($nextPosition)
+            ->setBoard($board)
+            ->setBoardColumn($column);
+
+        $entityManager->persist($task);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Task created.');
+
+        return $this->redirectAfterTaskAction($board?->getId());
+    }
+
+    #[Route(path: '/tasks/{id}/move', name: 'app_task_move', methods: ['POST'])]
+    public function moveTask(
+        Task $task,
+        Request $request,
+        BoardRepository $boardRepository,
+        ColumnRepository $columnRepository,
+        EntityManagerInterface $entityManager,
+        TaskRepository $taskRepository
+    ): RedirectResponse {
+        $destination = $request->request->get('destination');
+
+        if ($destination === 'backlog') {
+            $task->setBoard(null);
+            $task->setBoardColumn(null);
+            $task->setPosition($this->getNextPosition($taskRepository, null, null));
+        } else {
+            $boardId = $request->request->get('target_board_id');
+            $columnId = $request->request->get('target_column_id');
+
+            $board = $boardId ? $boardRepository->find($boardId) : null;
+            $column = $columnId ? $columnRepository->find($columnId) : null;
+
+            if ($column && $board && $column->getBoard()->getId() !== $board->getId()) {
+                $column = null;
+            }
+
+            if ($column && !$board) {
+                $board = $column->getBoard();
+            }
+
+            $task->setBoard($board);
+            $task->setBoardColumn($column && $board ? $column : null);
+            $task->setPosition($this->getNextPosition($taskRepository, $board, $column));
+        }
+
+        $task->setUpdatedAt(new \DateTimeImmutable());
+        $entityManager->flush();
+
+        $redirectBoardId = $request->request->get('current_board_id');
+        if (!$redirectBoardId && $task->getBoard()) {
+            $redirectBoardId = $task->getBoard()->getId();
+        }
+
+        $this->addFlash('success', 'Task updated.');
+
+        $redirectPreference = $request->request->get('redirect_to');
+        if ($redirectPreference === 'board' && $redirectBoardId) {
+            return $this->redirectAfterTaskAction((int) $redirectBoardId);
+        }
+
+        return $this->redirectAfterTaskAction($destination === 'backlog' ? null : ($redirectBoardId ? (int) $redirectBoardId : null));
+    }
+
+    #[Route(path: '/tasks/reorder', name: 'app_task_reorder', methods: ['POST'])]
+    public function reorderBacklog(Request $request, TaskRepository $taskRepository, EntityManagerInterface $entityManager): JsonResponse
+    {
+        try {
+            $payload = $request->toArray();
+        } catch (\Throwable) {
+            return new JsonResponse(['error' => 'Invalid payload'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $order = $payload['order'] ?? [];
+
+        if (!is_array($order) || $order === []) {
+            return new JsonResponse(['error' => 'Order is required'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $tasks = $taskRepository->findBy(['id' => $order, 'board' => null, 'boardColumn' => null]);
+        $taskMap = [];
+        foreach ($tasks as $existingTask) {
+            $taskMap[$existingTask->getId()] = $existingTask;
+        }
+
+        $position = 1;
+        foreach ($order as $taskId) {
+            if (!isset($taskMap[$taskId])) {
+                continue;
+            }
+            $taskMap[$taskId]->setPosition($position++);
+            $taskMap[$taskId]->setUpdatedAt(new \DateTimeImmutable());
+        }
+
+        $entityManager->flush();
+
+        return new JsonResponse(['status' => 'ok']);
+    }
+
+    private function redirectAfterTaskAction(?int $boardId): RedirectResponse
+    {
+        if ($boardId) {
+            return $this->redirectToRoute('app_task_board_show', ['id' => $boardId]);
+        }
+
+        return $this->redirectToRoute('app_task_index');
+    }
+
+    private function getNextPosition(TaskRepository $taskRepository, ?Board $board, ?Column $column): int
+    {
+        return $taskRepository->getMaxPosition($board, $column) + 1;
     }
 }

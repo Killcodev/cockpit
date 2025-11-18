@@ -104,6 +104,7 @@ Entities have the following structure:
 | estimate_minutes | INT          | DEFAULT NULL                            |
 | created_at       | DATETIME     | NOT NULL                                |
 | updated_at       | DATETIME     | NOT NULL                                |
+| position         | INT          | NOT NULL                                |
 
 ## PHPMYADMIN
 
@@ -136,7 +137,7 @@ Output:
 Success! We now have our first user!
 
 
-## Creating the page
+## Creating the first page
 
 With some basic entities ready, it's time to create the basis for the application.
 I will first create the welcome page and the task page, each will be represented by

@@ -45,7 +45,11 @@ class Task
     private ?Board $board = null;
 
     #[ORM\ManyToOne(inversedBy: 'tasks')]
-    private ?Column $board_column = null;
+    #[ORM\JoinColumn(name: 'board_column_id', referencedColumnName: 'id', nullable: true)]
+    private ?Column $boardColumn = null;
+
+    #[ORM\Column]
+    private ?int $position = null;
 
     public function getId(): ?int
     {
@@ -174,12 +178,24 @@ class Task
 
     public function getBoardColumn(): ?Column
     {
-        return $this->board_column;
+        return $this->boardColumn;
     }
 
-    public function setBoardColumn(?Column $board_column): static
+    public function setBoardColumn(?Column $boardColumn): static
     {
-        $this->board_column = $board_column;
+        $this->boardColumn = $boardColumn;
+
+        return $this;
+    }
+
+    public function getPosition(): ?int
+    {
+        return $this->position;
+    }
+
+    public function setPosition(int $position): static
+    {
+        $this->position = $position;
 
         return $this;
     }

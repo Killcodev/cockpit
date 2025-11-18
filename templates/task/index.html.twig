@@ -1,20 +1,15 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Tasks{% endblock %}
+{% block title %}Backlog · Tasks{% endblock %}
 
 {% block body %}
-    <header class="page-header">
-        <p class="eyebrow">Operations</p>
-        <h1>Tasks</h1>
-        <p class="lead">Plan and follow the work across every board. Task management features will land here shortly.</p>
+    <header class="page-header page-header--aligned">
+        <h1>Backlog</h1>
+        <button class="btn btn-primary" type="button" data-toggle="add-task-form" aria-expanded="false" aria-controls="add-task-form">+ Add task</button>
     </header>
 
-    <section class="toolbar">
-        <button class="btn btn-primary" type="button">+ New Task</button>
-    </section>
+    {% import '_partials/task.html.twig' as taskPartial %}
 
-    <section class="card empty-state">
-        <h2>No tasks yet</h2>
-        <p>Use the toolbar above to start adding tasks once the workflow is ready.</p>
-    </section>
+    {{ taskPartial.list(backlogTasks, boards, path('app_task_reorder')) }}
+
 {% endblock %}

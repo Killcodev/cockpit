@@ -16,6 +16,28 @@ class TaskRepository extends ServiceEntityRepository
         parent::__construct($registry, Task::class);
     }
 
+    public function getMaxPosition(?\App\Entity\Board $board = null, ?\App\Entity\Column $column = null): int
+    {
+        $qb = $this->createQueryBuilder('t')
+            ->select('MAX(t.position) as maxPosition');
+
+        if ($column) {
+            $qb->andWhere('t.boardColumn = :column')
+                ->setParameter('column', $column);
+        } elseif ($board) {
+            $qb->andWhere('t.board = :board')
+                ->andWhere('t.boardColumn IS NULL')
+                ->setParameter('board', $board);
+        } else {
+            $qb->andWhere('t.board IS NULL')
+                ->andWhere('t.boardColumn IS NULL');
+        }
+
+        $result = $qb->getQuery()->getSingleScalarResult();
+
+        return $result ? (int) $result : 0;
+    }
+
     //    /**
     //     * @return Task[] Returns an array of Task objects
     //     */

@@ -1,0 +1,120 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ board.name }} · Board{% endblock %}
+
+{% block body %}
+    <header class="page-header">
+        <h1>{{ board.name }}</h1>
+        {% if board.description %}
+            <p class="lead">{{ board.description }}</p>
+        {% endif %}
+    </header>
+
+    <section class="card">
+        <div class="section-heading">
+            <div>
+                <h2>Columns</h2>
+            </div>
+        </div>
+        <form method="post" action="{{ path('app_task_column_create', { id: board.id }) }}" class="stacked-form">
+            <label class="form-label">
+                Column name
+                <input type="text" name="name" required class="form-control" placeholder="To Do, Doing, Done">
+            </label>
+
+            <button class="btn btn-primary" type="submit">Add column</button>
+        </form>
+    </section>
+
+    <section class="board-surface">
+        {% if columns is empty %}
+            <div class="card empty-state">
+                <h3>No columns yet</h3>
+                <p>Create your first column to start placing work on the board.</p>
+            </div>
+        {% else %}
+            <div class="column-row">
+                {% for column in columns %}
+                    {% set tasks = tasksByColumn[column.id] ?? [] %}
+                    <article class="board-column card">
+                        <div class="column-header">
+                            <div>
+                                <h3>{{ column.name }}</h3>
+                            </div>
+                            <span class="badge badge--muted">{{ tasks|length }} tasks</span>
+                        </div>
+
+                        <div class="column-body">
+                            {% if tasks is empty %}
+                                <p class="muted-text">No tasks here yet.</p>
+                            {% else %}
+                                <ul class="task-list task-list--compact">
+                                    {% for task in tasks %}
+                                        <li class="task-list__item">
+                                            <div class="task-list__main">
+                                                <p class="task-id">#{{ task.id }}</p>
+                                                <h4>{{ task.title }}</h4>
+                                                {% if task.description %}
+                                                    <p>{{ task.description }}</p>
+                                                {% endif %}
+                                                <div class="task-meta">
+                                                    <span class="badge badge--muted">Priority {{ task.priority }}</span>
+                                                </div>
+                                            </div>
+
+                                            <div class="task-actions">
+                                                <form method="post" action="{{ path('app_task_move', { id: task.id }) }}" class="inline-form">
+                                                    <input type="hidden" name="current_board_id" value="{{ board.id }}">
+                                                    <input type="hidden" name="target_board_id" value="{{ board.id }}">
+                                                    <label class="form-label sr-only">
+                                                        Move to column
+                                                        <select name="target_column_id" class="form-control">
+                                                            {% for optionColumn in columns %}
+                                                                <option value="{{ optionColumn.id }}" {% if optionColumn.id == column.id %}selected{% endif %}>{{ optionColumn.name }}</option>
+                                                            {% endfor %}
+                                                        </select>
+                                                    </label>
+                                                    <button class="btn btn-ghost" type="submit">Move</button>
+                                                </form>
+
+                                                <form method="post" action="{{ path('app_task_move', { id: task.id }) }}" class="inline-form">
+                                                    <input type="hidden" name="destination" value="backlog">
+                                                    <input type="hidden" name="redirect_to" value="board">
+                                                    <input type="hidden" name="current_board_id" value="{{ board.id }}">
+                                                    <button class="btn btn-ghost" type="submit">Send to backlog</button>
+                                                </form>
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </div>
+
+                        <div class="column-footer">
+                            <form method="post" action="{{ path('app_task_create') }}" class="stacked-form">
+                                <input type="hidden" name="board_id" value="{{ board.id }}">
+                                <input type="hidden" name="column_id" value="{{ column.id }}">
+
+                                <label class="form-label">
+                                    New task
+                                    <input type="text" name="title" required class="form-control" placeholder="Task title">
+                                </label>
+
+                                <label class="form-label form-inline">
+                                    Priority
+                                    <select name="priority" class="form-control">
+                                        <option value="3">High</option>
+                                        <option value="2" selected>Normal</option>
+                                        <option value="1">Low</option>
+                                    </select>
+                                </label>
+
+                                <button class="btn btn-primary btn-small" type="submit">Add task</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

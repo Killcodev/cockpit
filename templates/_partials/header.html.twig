@@ -1,8 +1,6 @@
-<div class="header-branding">
-    <span class="app-title">Cockpit</span>
-    <span class="app-subtitle">Operations Hub</span>
-</div>
-<div class="header-user">
-    <span class="header-user__label">Logged in as</span>
-    <span class="header-user__value">Your Name</span>
-</div>
+<nav class="header-nav" aria-label="Main navigation">
+    <a href="{{ path('app_dashboard') }}" class="header-nav__brand">Cockpit</a>
+    <div class="header-nav__links">
+        <a href="{{ path('app_task_index') }}" class="header-nav__link{{ app.request.attributes.get('_route') starts with 'app_task_' ? ' is-active' : '' }}">Tasks</a>
+    </div>
+</nav>

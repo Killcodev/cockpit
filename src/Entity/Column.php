@@ -30,7 +30,7 @@ class Column
     /**
      * @var Collection<int, Task>
      */
-    #[ORM\OneToMany(targetEntity: Task::class, mappedBy: 'board_column')]
+    #[ORM\OneToMany(targetEntity: Task::class, mappedBy: 'boardColumn')]
     private Collection $tasks;
 
     public function __construct()

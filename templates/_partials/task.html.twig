@@ -1,0 +1,59 @@
+{% macro list(backlogTasks, boards, reorderUrl) %}
+    <div>
+        <form
+            id="add-task-form"
+            method="post"
+            action="{{ path('app_task_create') }}"
+            class="stacked-form collapsible floating-form"
+            data-target="add-task-form"
+        >
+            <button class="floating-close" type="button" data-toggle="add-task-form" aria-label="Close">×</button>
+
+            <label class="form-label">
+                Title
+                <input type="text" name="title" required class="form-control" placeholder="Write a task title">
+            </label>
+
+            <label class="form-label">
+                Description
+                <textarea name="description" rows="3" class="form-control" placeholder="Optional context"></textarea>
+            </label>
+
+            <label class="form-label form-inline">
+                Priority
+                <select name="priority" class="form-control">
+                    <option value="3">High</option>
+                    <option value="2" selected>Normal</option>
+                    <option value="1">Low</option>
+                </select>
+            </label>
+
+            <button class="btn btn-primary" type="submit">Add to backlog</button>
+        </form>
+
+        {% if backlogTasks is empty %}
+            <div class="empty-state">
+                <h3>No backlog items yet</h3>
+                <p>Add a task above, then move it onto a board when you are ready.</p>
+            </div>
+        {% else %}
+            <ul class="task-list" data-sortable="backlog" data-reorder-url="{{ reorderUrl }}">
+                {% for task in backlogTasks %}
+                    <li class="task-list__item" data-task-id="{{ task.id }}" draggable="true">
+                        <div class="task-list__main">
+                            <p class="task-id">#{{ task.id }}</p>
+                            <h3>{{ task.title }}</h3>
+                            {% if task.description %}
+                                <p>{{ task.description }}</p>
+                            {% endif %}
+                            <div class="task-meta">
+                                <span class="badge badge--muted">Priority {{ task.priority }}</span>
+                                <span class="badge badge--muted">Backlog</span>
+                            </div>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endmacro %}
