@@ -39,13 +39,36 @@
         {% else %}
             <ul class="task-list" data-sortable="backlog" data-reorder-url="{{ reorderUrl }}">
                 {% for task in backlogTasks %}
-                    <li class="task-list__item" data-task-id="{{ task.id }}" draggable="true">
+                    <li
+                        class="task-list__item"
+                        data-task-id="{{ task.id }}"
+                        data-task-update="{{ path('app_task_inline_update', { id: task.id }) }}"
+                        draggable="true"
+                    >
                         <div class="task-list__main">
-                            <p class="task-id">#{{ task.id }}</p>
-                            <h3>{{ task.title }}</h3>
-                            {% if task.description %}
-                                <p>{{ task.description }}</p>
-                            {% endif %}
+                            <div class="task-list__content">
+                                <h3
+                                    class="task-inline-field"
+                                    data-inline-edit="title"
+                                    data-task-id="{{ task.id }}"
+                                    data-inline-value="{{ task.title }}"
+                                    tabindex="0"
+                                    aria-label="Edit task title"
+                                >
+                                    {{ task.title }}
+                                </h3>
+                                <p
+                                    class="task-inline-field task-inline-field--description{{ task.description ? '' : ' is-inline-empty' }}"
+                                    data-inline-edit="description"
+                                    data-task-id="{{ task.id }}"
+                                    data-inline-value="{{ task.description ?? '' }}"
+                                    data-inline-empty="Add description"
+                                    tabindex="0"
+                                    aria-label="Edit task description"
+                                >
+                                    {{ task.description ?? 'Add description' }}
+                                </p>
+                            </div>
                             <div class="task-meta">
                                 <span class="badge badge--muted">Priority {{ task.priority }}</span>
                                 <span class="badge badge--muted">Backlog</span>

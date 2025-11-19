@@ -52,11 +52,13 @@
                                     {% for task in tasks %}
                                         <li class="task-list__item">
                                             <div class="task-list__main">
-                                                <p class="task-id">#{{ task.id }}</p>
-                                                <h4>{{ task.title }}</h4>
-                                                {% if task.description %}
-                                                    <p>{{ task.description }}</p>
-                                                {% endif %}
+                                                <div class="task-list__content">
+                                                    <p class="task-id">#{{ task.id }}</p>
+                                                    <h4>{{ task.title }}</h4>
+                                                    {% if task.description %}
+                                                        <p>{{ task.description }}</p>
+                                                    {% endif %}
+                                                </div>
                                                 <div class="task-meta">
                                                     <span class="badge badge--muted">Priority {{ task.priority }}</span>
                                                 </div>

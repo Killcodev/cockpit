@@ -247,6 +247,20 @@ textarea.form-control {
     gap: 0.75rem;
 }
 
+.task-list__main {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.task-list__content {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+}
+
 .task-list__item[draggable="true"] {
     cursor: grab;
 }
@@ -276,10 +290,54 @@ textarea.form-control {
     font-size: 0.85rem;
 }
 
+.task-inline-field {
+    margin: 0 0 0.35rem;
+    cursor: pointer;
+    border-radius: 0.35rem;
+    padding: 0.1rem 0.2rem;
+}
+
+.task-inline-field:focus-visible {
+    outline: 2px solid rgba(37, 99, 235, 0.35);
+    background-color: #f8fafc;
+}
+
+.task-inline-field--description {
+    white-space: pre-line;
+}
+
+.task-inline-field.is-inline-empty {
+    color: var(--color-muted);
+    font-style: italic;
+}
+
+.task-inline-field.is-inline-loading {
+    opacity: 0.6;
+}
+
+.inline-edit-input {
+    width: 100%;
+    font: inherit;
+    border: 1px solid var(--color-border);
+    border-radius: 0.5rem;
+    padding: 0.35rem 0.5rem;
+    background-color: #fff;
+    resize: none;
+}
+
+.inline-edit-input:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.35);
+    border-color: var(--color-primary);
+}
+
 .task-meta {
     display: flex;
     gap: 0.5rem;
     flex-wrap: wrap;
+    justify-content: flex-end;
+    text-align: right;
+    flex: 0 0 auto;
+    margin-left: auto;
 }
 
 .badge {

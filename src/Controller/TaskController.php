@@ -233,6 +233,53 @@ class TaskController extends AbstractController
         return $this->redirectAfterTaskAction($destination === 'backlog' ? null : ($redirectBoardId ? (int) $redirectBoardId : null));
     }
 
+    #[Route(path: '/tasks/{id}/inline-update', name: 'app_task_inline_update', methods: ['POST'])]
+    public function inlineUpdate(Task $task, Request $request, EntityManagerInterface $entityManager): JsonResponse
+    {
+        if ($task->getBoard() || $task->getBoardColumn()) {
+            return new JsonResponse(['error' => 'Only backlog tasks can be edited inline.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            $payload = $request->toArray();
+        } catch (\Throwable) {
+            return new JsonResponse(['error' => 'Invalid payload.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $updated = false;
+
+        if (array_key_exists('title', $payload)) {
+            $title = trim((string) $payload['title']);
+            if ($title === '') {
+                return new JsonResponse(['error' => 'Task title cannot be empty.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            $task->setTitle($title);
+            $updated = true;
+        }
+
+        if (array_key_exists('description', $payload)) {
+            $description = trim((string) $payload['description']);
+            $task->setDescription($description !== '' ? $description : null);
+            $updated = true;
+        }
+
+        if (!$updated) {
+            return new JsonResponse(['error' => 'No changes detected.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $task->setUpdatedAt(new \DateTimeImmutable());
+        $entityManager->flush();
+
+        return new JsonResponse([
+            'status' => 'ok',
+            'task' => [
+                'id' => $task->getId(),
+                'title' => $task->getTitle(),
+                'description' => $task->getDescription(),
+            ],
+        ]);
+    }
+
     #[Route(path: '/tasks/reorder', name: 'app_task_reorder', methods: ['POST'])]
     public function reorderBacklog(Request $request, TaskRepository $taskRepository, EntityManagerInterface $entityManager): JsonResponse
     {
