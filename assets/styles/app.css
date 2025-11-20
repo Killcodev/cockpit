@@ -255,6 +255,13 @@ textarea.form-control {
     flex-wrap: wrap;
 }
 
+.task-list__aside {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+}
+
 .task-list__content {
     flex: 1 1 auto;
     display: flex;
@@ -337,7 +344,27 @@ textarea.form-control {
     justify-content: flex-end;
     text-align: right;
     flex: 0 0 auto;
-    margin-left: auto;
+}
+
+.icon-button {
+    border: none;
+    background: none;
+    padding: 0.35rem;
+    border-radius: 0.5rem;
+    color: var(--color-muted);
+    cursor: pointer;
+    line-height: 0;
+    transition: background-color 120ms ease, color 120ms ease;
+}
+
+.icon-button:hover {
+    color: var(--color-text);
+    background-color: #f1f5f9;
+}
+
+.icon-button svg {
+    width: 1.2rem;
+    height: 1.2rem;
 }
 
 .badge {

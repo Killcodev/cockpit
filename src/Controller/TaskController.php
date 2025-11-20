@@ -233,6 +233,23 @@ class TaskController extends AbstractController
         return $this->redirectAfterTaskAction($destination === 'backlog' ? null : ($redirectBoardId ? (int) $redirectBoardId : null));
     }
 
+    #[Route(path: '/tasks/{id}/delete', name: 'app_task_delete', methods: ['POST'])]
+    public function deleteTask(Task $task, Request $request, EntityManagerInterface $entityManager): RedirectResponse
+    {
+        $redirectBoardId = $request->request->get('current_board_id');
+
+        if (!$redirectBoardId && $task->getBoard()) {
+            $redirectBoardId = $task->getBoard()->getId();
+        }
+
+        $entityManager->remove($task);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Task deleted.');
+
+        return $this->redirectAfterTaskAction($redirectBoardId ? (int) $redirectBoardId : null);
+    }
+
     #[Route(path: '/tasks/{id}/inline-update', name: 'app_task_inline_update', methods: ['POST'])]
     public function inlineUpdate(Task $task, Request $request, EntityManagerInterface $entityManager): JsonResponse
     {

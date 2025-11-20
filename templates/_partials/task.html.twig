@@ -33,8 +33,7 @@
 
         {% if backlogTasks is empty %}
             <div class="empty-state">
-                <h3>No backlog items yet</h3>
-                <p>Add a task above, then move it onto a board when you are ready.</p>
+                <h3>Backlog is empty</h3>
             </div>
         {% else %}
             <ul class="task-list" data-sortable="backlog" data-reorder-url="{{ reorderUrl }}">
@@ -57,21 +56,18 @@
                                 >
                                     {{ task.title }}
                                 </h3>
-                                <p
-                                    class="task-inline-field task-inline-field--description{{ task.description ? '' : ' is-inline-empty' }}"
-                                    data-inline-edit="description"
-                                    data-task-id="{{ task.id }}"
-                                    data-inline-value="{{ task.description ?? '' }}"
-                                    data-inline-empty="Add description"
-                                    tabindex="0"
-                                    aria-label="Edit task description"
-                                >
-                                    {{ task.description ?? 'Add description' }}
-                                </p>
                             </div>
-                            <div class="task-meta">
-                                <span class="badge badge--muted">Priority {{ task.priority }}</span>
-                                <span class="badge badge--muted">Backlog</span>
+                            <div class="task-list__aside">
+                                <div class="task-meta">
+                                    <span class="badge badge--muted">Priority {{ task.priority }}</span>
+                                </div>
+                                <form method="post" action="{{ path('app_task_delete', { id: task.id }) }}">
+                                    <button class="icon-button" type="submit" aria-label="Delete task">
+                                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                                            <path d="M9 3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1h4v2H4V4h4V3Zm2 1v1h2V4h-2Zm-4.5 4.5h11l-.9 11a1.75 1.75 0 0 1-1.74 1.5H9.14a1.75 1.75 0 0 1-1.74-1.5Z" />
+                                        </svg>
+                                    </button>
+                                </form>
                             </div>
                         </div>
                     </li>
