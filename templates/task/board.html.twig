@@ -52,4 +52,23 @@
 
         <button class="btn btn-primary" type="submit">Add to backlog</button>
     </form>
+
+    <section class="board-surface">
+        {% if columns is empty %}
+            <div class="card empty-state">
+                <h3>No columns yet</h3>
+                <p>Create a column to start organizing tasks.</p>
+            </div>
+        {% else %}
+            <div class="column-row">
+                {% for column in columns %}
+                    <article class="board-column card">
+                        <div class="column-header">
+                            <h3>{{ column.name }}</h3>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
 {% endblock %}

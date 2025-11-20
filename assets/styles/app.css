@@ -47,12 +47,12 @@ h6 {
 }
 
 p {
-    margin: 0 0 1rem;
+    margin: 0 0 0.75rem;
     color: var(--color-muted);
 }
 
 .page-header {
-    margin-bottom: 1.5rem;
+    margin: 0;
 }
 
 .page-header--aligned {
@@ -447,17 +447,21 @@ textarea.form-control {
 }
 
 .board-surface {
-    margin-top: 1.5rem;
+    margin-top: 0.75rem;
     overflow-x: auto;
-    padding-bottom: 1rem;
-    min-height: calc(100vh - 260px);
+    padding-bottom: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .column-row {
     display: flex;
     gap: 1rem;
     align-items: stretch;
-    min-height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
 }
 
 .board-column {
@@ -466,6 +470,7 @@ textarea.form-control {
     gap: 0.75rem;
     flex: 0 0 320px;
     height: 100%;
+    align-self: stretch;
 }
 
 .column-header {
