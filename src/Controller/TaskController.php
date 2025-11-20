@@ -97,17 +97,15 @@ class TaskController extends AbstractController
     {
         $name = trim((string) $request->request->get('name'));
 
-        if ($name === '') {
-            $this->addFlash('error', 'Column name is required.');
-
-            return $this->redirectToRoute('app_task_board_show', ['id' => $board->getId()]);
-        }
-
         $existingPositions = array_map(
             static fn (Column $column) => $column->getPosition() ?? 0,
             $board->getColumns()->toArray()
         );
         $nextPosition = empty($existingPositions) ? 1 : max($existingPositions) + 1;
+
+        if ($name === '') {
+            $name = sprintf('Column %d', $nextPosition);
+        }
 
         $column = (new Column())
             ->setBoard($board)
@@ -120,6 +118,25 @@ class TaskController extends AbstractController
         $this->addFlash('success', 'Column created.');
 
         return $this->redirectToRoute('app_task_board_show', ['id' => $board->getId()]);
+    }
+
+    #[Route(path: '/tasks/boards/{id}/delete', name: 'app_task_board_delete', methods: ['POST'])]
+    public function deleteBoard(Board $board, EntityManagerInterface $entityManager): RedirectResponse
+    {
+        foreach ($board->getTasks() as $task) {
+            $entityManager->remove($task);
+        }
+
+        foreach ($board->getColumns() as $column) {
+            $entityManager->remove($column);
+        }
+
+        $entityManager->remove($board);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Board deleted.');
+
+        return $this->redirectToRoute('app_task_index');
     }
 
     #[Route(path: '/tasks/create', name: 'app_task_create', methods: ['POST'])]

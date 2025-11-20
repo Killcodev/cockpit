@@ -62,6 +62,12 @@ p {
     gap: 1rem;
 }
 
+.page-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
 .eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -98,6 +104,16 @@ p {
 }
 
 .btn-primary:hover {
+    transform: translateY(-1px);
+}
+
+.btn-danger {
+    background-color: #dc2626;
+    color: #fff;
+    box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.25);
+}
+
+.btn-danger:hover {
     transform: translateY(-1px);
 }
 
