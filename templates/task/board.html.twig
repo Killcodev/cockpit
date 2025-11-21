@@ -3,6 +3,7 @@
 {% block title %}{{ board.name }} · Board{% endblock %}
 
 {% block body %}
+    {% set firstColumn = columns|first %}
     <header class="page-header page-header--aligned">
         <div>
             <h1>{{ board.name }}</h1>
@@ -50,7 +51,14 @@
             </select>
         </label>
 
-        <button class="btn btn-primary" type="submit">Add to backlog</button>
+        {% if firstColumn %}
+            <input type="hidden" name="board_id" value="{{ board.id }}">
+            <input type="hidden" name="column_id" value="{{ firstColumn.id }}">
+        {% endif %}
+
+        <button class="btn btn-primary" type="submit">
+            {% if firstColumn %}Add to {{ firstColumn.name }}{% else %}Add to backlog{% endif %}
+        </button>
     </form>
 
     <section class="board-surface">
@@ -65,6 +73,7 @@
                     <article
                         class="board-column card"
                         data-inline-update="{{ path('app_task_column_inline_update', { id: column.id }) }}"
+                        data-column-id="{{ column.id }}"
                     >
                         <div class="column-header">
                             <h3
@@ -77,6 +86,39 @@
                             >
                                 {{ column.name }}
                             </h3>
+                        </div>
+                        <div class="column-body">
+                            {% set columnTasks = tasksByColumn[column.id]|default([]) %}
+                            <ul
+                                class="task-list column-task-list"
+                                data-sortable="board-column"
+                                data-board-id="{{ board.id }}"
+                                data-column-id="{{ column.id }}"
+                                data-reorder-url="{{ path('app_task_column_reorder', { id: column.id }) }}"
+                            >
+                                {% for task in columnTasks %}
+                                    <li
+                                        class="task-list__item"
+                                        data-task-id="{{ task.id }}"
+                                        draggable="true"
+                                    >
+                                        <div class="task-list__main">
+                                            <div class="task-list__content">
+                                                <h3 class="task-inline-field task-inline-field--static">{{ task.title }}</h3>
+                                                {% if task.description %}
+                                                    <p class="muted-text">{{ task.description }}</p>
+                                                {% endif %}
+                                            </div>
+                                            <div class="task-list__aside">
+                                                <span class="badge badge--muted">Priority {{ task.priority }}</span>
+                                            </div>
+                                        </div>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                            {% if columnTasks is empty %}
+                                <p class="muted-text">Drop tasks here to get started.</p>
+                            {% endif %}
                         </div>
                     </article>
                 {% endfor %}

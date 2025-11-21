@@ -20,6 +20,7 @@ const inlineEditableElements = new WeakSet();
 const initializeInteractions = () => {
     bindToggles();
     bindDraggableBacklog();
+    bindBoardColumnDrag();
     bindDraggableForm();
     bindInlineEditing();
 };
@@ -145,6 +146,109 @@ function bindDraggableBacklog() {
         });
         sortableListsBound.add(list);
     }
+}
+
+function bindBoardColumnDrag() {
+    const lists = document.querySelectorAll('[data-sortable="board-column"]');
+    if (!lists.length) return;
+
+    let placeholder = null;
+    let sourceList = null;
+
+    const getItems = (list) => Array.from(list.querySelectorAll('[data-task-id]'));
+
+    const getDragAfterElement = (list, y) => {
+        const draggableElements = getItems(list).filter(
+            (item) => !item.classList.contains('dragging') && item !== placeholder
+        );
+        return draggableElements.reduce(
+            (closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset, element: child };
+                }
+                return closest;
+            },
+            { offset: Number.NEGATIVE_INFINITY, element: null }
+        ).element;
+    };
+
+    const sendOrder = (list) => {
+        const reorderUrl = list.dataset.reorderUrl;
+        if (!reorderUrl) return;
+
+        const order = getItems(list).map((el) => Number(el.dataset.taskId));
+        fetch(reorderUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order }),
+        }).catch((error) => console.error('Reorder failed', error));
+    };
+
+    lists.forEach((list) => {
+        getItems(list).forEach((item) => {
+            if (draggableItemsBound.has(item)) {
+                return;
+            }
+            draggableItemsBound.add(item);
+
+            item.addEventListener('dragstart', () => {
+                sourceList = item.closest('[data-sortable="board-column"]');
+                item.classList.add('dragging');
+                placeholder = document.createElement('li');
+                placeholder.className = 'task-list__placeholder';
+                const { height } = item.getBoundingClientRect();
+                placeholder.style.height = `${height}px`;
+                if (item.nextSibling) {
+                    sourceList.insertBefore(placeholder, item.nextSibling);
+                } else {
+                    sourceList.appendChild(placeholder);
+                }
+            });
+
+            item.addEventListener('dragend', () => {
+                item.classList.remove('dragging');
+                if (placeholder) {
+                    placeholder.remove();
+                    placeholder = null;
+                }
+                const targetList = item.closest('[data-sortable="board-column"]') || sourceList;
+                if (!targetList) {
+                    return;
+                }
+                sendOrder(targetList);
+                if (sourceList && targetList !== sourceList) {
+                    sendOrder(sourceList);
+                }
+            });
+        });
+
+        if (sortableListsBound.has(list)) {
+            return;
+        }
+        list.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            const dragging = document.querySelector('.task-list__item.dragging');
+            if (!dragging) return;
+
+            if (!placeholder) {
+                placeholder = document.createElement('li');
+                placeholder.className = 'task-list__placeholder';
+                const { height } = dragging.getBoundingClientRect();
+                placeholder.style.height = `${height}px`;
+            }
+
+            const afterElement = getDragAfterElement(list, event.clientY);
+            if (afterElement == null) {
+                list.appendChild(placeholder);
+            } else {
+                list.insertBefore(placeholder, afterElement);
+            }
+            list.insertBefore(dragging, placeholder);
+        });
+        sortableListsBound.add(list);
+    });
 }
 
 function bindDraggableForm() {

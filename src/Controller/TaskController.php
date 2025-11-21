@@ -300,6 +300,60 @@ class TaskController extends AbstractController
         ]);
     }
 
+    #[Route(path: '/tasks/columns/{id}/reorder', name: 'app_task_column_reorder', methods: ['POST'])]
+    public function reorderColumn(Column $column, Request $request, TaskRepository $taskRepository, EntityManagerInterface $entityManager): JsonResponse
+    {
+        try {
+            $payload = $request->toArray();
+        } catch (\Throwable) {
+            return new JsonResponse(['error' => 'Invalid payload'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $order = $payload['order'] ?? [];
+
+        if (!is_array($order)) {
+            return new JsonResponse(['error' => 'Order must be an array'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $tasks = $taskRepository->findBy(['id' => $order]);
+        $taskMap = [];
+        foreach ($tasks as $task) {
+            $taskMap[$task->getId()] = $task;
+        }
+
+        $inOrder = array_flip($order);
+        $position = 1;
+        foreach ($order as $taskId) {
+            if (!isset($taskMap[$taskId])) {
+                continue;
+            }
+            $task = $taskMap[$taskId];
+            $task->setBoard($column->getBoard());
+            $task->setBoardColumn($column);
+            $task->setPosition($position++);
+            $task->setUpdatedAt(new \DateTimeImmutable());
+        }
+
+        $existingInColumn = $taskRepository->findBy(
+            ['boardColumn' => $column],
+            ['position' => 'ASC', 'id' => 'ASC']
+        );
+
+        foreach ($existingInColumn as $task) {
+            if (isset($inOrder[$task->getId()])) {
+                continue;
+            }
+            $task->setBoard($column->getBoard());
+            $task->setBoardColumn($column);
+            $task->setPosition($position++);
+            $task->setUpdatedAt(new \DateTimeImmutable());
+        }
+
+        $entityManager->flush();
+
+        return new JsonResponse(['status' => 'ok']);
+    }
+
     #[Route(path: '/tasks/{id}/inline-update', name: 'app_task_inline_update', methods: ['POST'])]
     public function inlineUpdate(Task $task, Request $request, EntityManagerInterface $entityManager): JsonResponse
     {
