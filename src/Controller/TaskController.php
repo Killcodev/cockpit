@@ -267,6 +267,39 @@ class TaskController extends AbstractController
         return $this->redirectAfterTaskAction($redirectBoardId ? (int) $redirectBoardId : null);
     }
 
+    #[Route(path: '/tasks/columns/{id}/inline-update', name: 'app_task_column_inline_update', methods: ['POST'])]
+    public function inlineUpdateColumn(Column $column, Request $request, EntityManagerInterface $entityManager): JsonResponse
+    {
+        try {
+            $payload = $request->toArray();
+        } catch (\Throwable) {
+            return new JsonResponse(['error' => 'Invalid payload.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        if (!array_key_exists('name', $payload)) {
+            return new JsonResponse(['error' => 'Column name is required.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $name = trim((string) $payload['name']);
+
+        if ($name === '') {
+            return new JsonResponse(['error' => 'Column name cannot be empty.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if ($column->getName() !== $name) {
+            $column->setName($name);
+            $entityManager->flush();
+        }
+
+        return new JsonResponse([
+            'status' => 'ok',
+            'column' => [
+                'id' => $column->getId(),
+                'name' => $column->getName(),
+            ],
+        ]);
+    }
+
     #[Route(path: '/tasks/{id}/inline-update', name: 'app_task_inline_update', methods: ['POST'])]
     public function inlineUpdate(Task $task, Request $request, EntityManagerInterface $entityManager): JsonResponse
     {

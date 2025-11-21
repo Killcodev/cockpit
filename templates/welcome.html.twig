@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Welcome | Cockpit{% endblock %}
+
+{% block body %}
+  {% include 'partials/_header.html.twig' with { app_name: 'Cockpit' } %}
+
+  <div class="container-fluid">
+    <div class="row">
+      <aside class="col-12 col-md-3 col-lg-2 border-end">
+        {% include 'partials/_sidebar.html.twig' %}
+      </aside>
+
+      <main class="col-12 col-md-9 col-lg-10 py-3">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h1 class="h3 mb-0">Welcome {{ name }}</h1>
+        </div>
+        <div class="card">
+          <div class="card-body">
+            <p class="mb-0">This is your cockpit. Navigate modules on the left.</p>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+{% endblock %}

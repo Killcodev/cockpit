@@ -62,9 +62,21 @@
         {% else %}
             <div class="column-row">
                 {% for column in columns %}
-                    <article class="board-column card">
+                    <article
+                        class="board-column card"
+                        data-inline-update="{{ path('app_task_column_inline_update', { id: column.id }) }}"
+                    >
                         <div class="column-header">
-                            <h3>{{ column.name }}</h3>
+                            <h3
+                                class="task-inline-field"
+                                data-inline-edit="name"
+                                data-inline-value="{{ column.name }}"
+                                data-inline-empty="Untitled column"
+                                tabindex="0"
+                                aria-label="Rename column"
+                            >
+                                {{ column.name }}
+                            </h3>
                         </div>
                     </article>
                 {% endfor %}

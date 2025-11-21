@@ -269,10 +269,10 @@ function activateInlineEditor(element) {
 }
 
 function submitInlineValue(element, field, rawValue) {
-    const parentItem = element.closest('[data-task-update]');
-    const updateUrl = parentItem ? parentItem.dataset.taskUpdate : undefined;
+    const parentItem = element.closest('[data-inline-update],[data-task-update]');
+    const updateUrl = parentItem?.dataset.inlineUpdate ?? parentItem?.dataset.taskUpdate;
     const previousValue = element.dataset.inlineValue ?? '';
-    const normalizedValue = field === 'description' ? rawValue.trim() : rawValue.trim();
+    const normalizedValue = rawValue.trim();
 
     if (!updateUrl) {
         renderInlineDisplay(element, previousValue);
@@ -302,10 +302,11 @@ function submitInlineValue(element, field, rawValue) {
             return response.json();
         })
         .then((payload) => {
-            if (!payload || payload.status !== 'ok' || !payload.task) {
+            const entity = payload?.task ?? payload?.column;
+            if (!payload || payload.status !== 'ok' || !entity) {
                 throw new Error('Invalid server response');
             }
-            updateInlineFields(parentItem, payload.task);
+            updateInlineFields(parentItem, entity);
         })
         .catch((error) => {
             console.error(error);
@@ -316,18 +317,17 @@ function submitInlineValue(element, field, rawValue) {
         });
 }
 
-function updateInlineFields(parentItem, taskData) {
-    if (!parentItem || !taskData) {
+function updateInlineFields(parentItem, entityData) {
+    if (!parentItem || !entityData) {
         return;
     }
 
-    ['title', 'description'].forEach((field) => {
+    Object.entries(entityData).forEach(([field, value]) => {
         const target = parentItem.querySelector(`[data-inline-edit="${field}"]`);
         if (!target) {
             return;
         }
-        const value = taskData[field] ?? '';
-        renderInlineDisplay(target, value);
+        renderInlineDisplay(target, value ?? '');
     });
 }
 
