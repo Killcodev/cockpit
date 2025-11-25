@@ -120,6 +120,27 @@ class TaskController extends AbstractController
         return $this->redirectToRoute('app_task_board_show', ['id' => $board->getId()]);
     }
 
+    #[Route(path: '/tasks/columns/{id}/delete', name: 'app_task_column_delete', methods: ['POST'])]
+    public function deleteColumn(Column $column, EntityManagerInterface $entityManager): RedirectResponse
+    {
+        $boardId = $column->getBoard()?->getId();
+
+        foreach ($column->getTasks() as $task) {
+            $entityManager->remove($task);
+        }
+
+        $entityManager->remove($column);
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Column deleted.');
+
+        if ($boardId) {
+            return $this->redirectToRoute('app_task_board_show', ['id' => $boardId]);
+        }
+
+        return $this->redirectToRoute('app_task_index');
+    }
+
     #[Route(path: '/tasks/boards/{id}/delete', name: 'app_task_board_delete', methods: ['POST'])]
     public function deleteBoard(Board $board, EntityManagerInterface $entityManager): RedirectResponse
     {
