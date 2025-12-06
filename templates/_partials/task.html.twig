@@ -36,7 +36,12 @@
                 <h3>Backlog is empty</h3>
             </div>
         {% else %}
-            <ul class="task-list" data-sortable="backlog" data-reorder-url="{{ reorderUrl }}">
+            <ul
+                class="task-list"
+                data-sortable="backlog"
+                data-reorder-url="{{ reorderUrl }}"
+                data-move-to-board-url-template="{{ path('app_task_move_to_board', { id: 0 }) }}"
+            >
                 {% for task in backlogTasks %}
                     <li
                         class="task-list__item"

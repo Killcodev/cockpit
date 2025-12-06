@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Finance | Cockpit{% endblock %}
+
+{% block body %}
+    {% set savings = totals.plannedIncome - totals.plannedExpenses %}
+
+    <section class="page-header">
+        <p class="eyebrow">Financial cockpit</p>
+        <h1>Finance</h1>
+        <p class="lead">
+            Base finance view to keep balances, budgets, and upcoming payments visible at a glance.
+        </p>
+    </section>
+
+    <section class="card-grid" aria-label="Finance highlights">
+        <article class="card">
+            <p class="eyebrow">Total balance</p>
+            <h2>${{ totals.balance|number_format(2, '.', ',') }}</h2>
+            <p>Across {{ accounts|length }} accounts.</p>
+        </article>
+        <article class="card">
+            <p class="eyebrow">Planned income</p>
+            <h2>${{ totals.plannedIncome|number_format(2, '.', ',') }}</h2>
+            <p>Month-to-date expected inflow.</p>
+        </article>
+        <article class="card">
+            <p class="eyebrow">Planned expenses</p>
+            <h2>${{ totals.plannedExpenses|number_format(2, '.', ',') }}</h2>
+            <p>Bills and commitments earmarked.</p>
+        </article>
+        <article class="card">
+            <p class="eyebrow">Projected savings</p>
+            <h2>${{ savings|number_format(2, '.', ',') }}</h2>
+            <p>Income minus planned expenses.</p>
+        </article>
+    </section>
+
+    <section class="split-grid">
+        <article class="card">
+            <div class="section-heading">
+                <h2>Accounts</h2>
+                <span class="eyebrow">Snapshot</span>
+            </div>
+            <ul>
+                {% for account in accounts %}
+                    <li>
+                        <strong>{{ account.name }}</strong>
+                        <span>({{ account.type }})</span> -
+                        ${{ account.balance|number_format(2, '.', ',') }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </article>
+
+        <article class="card">
+            <div class="section-heading">
+                <h2>Upcoming payments</h2>
+                <span class="eyebrow">Next up</span>
+            </div>
+            {% if upcomingPayments is empty %}
+                <p class="empty-state">No payments scheduled.</p>
+            {% else %}
+                <ul>
+                    {% for payment in upcomingPayments %}
+                        <li>
+                            <strong>{{ payment.name }}</strong> ({{ payment.dueIn }}) -
+                            ${{ payment.amount|number_format(2, '.', ',') }}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </article>
+    </section>
+
+    <section class="card">
+        <div class="section-heading">
+            <h2>Budgets</h2>
+            <span class="eyebrow">Tracking basics</span>
+        </div>
+        <div class="split-grid">
+            {% for budget in budgets %}
+                {% set remaining = budget.limit - budget.used %}
+                <div>
+                    <h3>{{ budget.category }}</h3>
+                    <p>Limit: ${{ budget.limit|number_format(2, '.', ',') }}</p>
+                    <p>Used: ${{ budget.used|number_format(2, '.', ',') }}</p>
+                    <p>Remaining: ${{ remaining|number_format(2, '.', ',') }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

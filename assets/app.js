@@ -16,6 +16,8 @@ const draggableItemsBound = new WeakSet();
 const sortableListsBound = new WeakSet();
 const floatingFormsBound = new WeakSet();
 const inlineEditableElements = new WeakSet();
+const backlogToBoardItemsBound = new WeakSet();
+const boardDropTargetsBound = new WeakSet();
 
 const initializeInteractions = () => {
     bindToggles();
@@ -23,6 +25,7 @@ const initializeInteractions = () => {
     bindBoardColumnDrag();
     bindDraggableForm();
     bindInlineEditing();
+    bindBacklogDragToBoards();
 };
 
 document.addEventListener('turbo:render', initializeInteractions);
@@ -248,6 +251,105 @@ function bindBoardColumnDrag() {
             list.insertBefore(dragging, placeholder);
         });
         sortableListsBound.add(list);
+    });
+}
+
+function bindBacklogDragToBoards() {
+    const backlogList = document.querySelector('[data-sortable="backlog"]');
+    if (!backlogList) return;
+
+    const moveUrlTemplate = backlogList.dataset.moveToBoardUrlTemplate;
+    const reorderUrl = backlogList.dataset.reorderUrl;
+
+    const sendBacklogOrder = () => {
+        if (!reorderUrl) return;
+        const order = Array.from(backlogList.querySelectorAll('[data-task-id]')).map((el) => Number(el.dataset.taskId));
+        if (!order.length) {
+            return;
+        }
+        fetch(reorderUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ order }),
+        }).catch((error) => console.error('Backlog reorder failed', error));
+    };
+
+    const buildMoveUrl = (taskId) => {
+        if (moveUrlTemplate) {
+            return moveUrlTemplate.replace(/0(?=\\/move-to-board)/, taskId);
+        }
+        return `/tasks/${taskId}/move-to-board`;
+    };
+
+    const boardTargets = document.querySelectorAll('[data-board-drop]');
+
+    Array.from(backlogList.querySelectorAll('[data-task-id]')).forEach((item) => {
+        if (backlogToBoardItemsBound.has(item)) {
+            return;
+        }
+        backlogToBoardItemsBound.add(item);
+
+        item.addEventListener('dragstart', (event) => {
+            if (event.dataTransfer) {
+                event.dataTransfer.setData('text/plain', item.dataset.taskId ?? '');
+                event.dataTransfer.effectAllowed = 'move';
+            }
+            boardTargets.forEach((target) => target.classList.add('is-drop-enabled'));
+        });
+
+        item.addEventListener('dragend', () => {
+            boardTargets.forEach((target) => target.classList.remove('is-drop-target', 'is-drop-enabled'));
+        });
+    });
+
+    boardTargets.forEach((target) => {
+        if (boardDropTargetsBound.has(target)) {
+            return;
+        }
+        boardDropTargetsBound.add(target);
+
+        target.addEventListener('dragover', (event) => {
+            if (!event.dataTransfer) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            target.classList.add('is-drop-target');
+        });
+
+        target.addEventListener('dragleave', () => {
+            target.classList.remove('is-drop-target');
+        });
+
+        target.addEventListener('drop', (event) => {
+            event.preventDefault();
+            target.classList.remove('is-drop-target');
+
+            const taskId = Number(event.dataTransfer?.getData('text/plain') ?? 0);
+            const boardId = Number(target.dataset.boardDrop ?? 0);
+
+            if (!taskId || !boardId) {
+                return;
+            }
+
+            fetch(buildMoveUrl(taskId), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ board_id: boardId }),
+            })
+                .then((response) => {
+                    if (!response.ok) {
+                        throw new Error('Failed to move task to board');
+                    }
+                    return response.json();
+                })
+                .then(() => {
+                    const taskEl = backlogList.querySelector(`[data-task-id="${taskId}"]`);
+                    if (taskEl) {
+                        taskEl.remove();
+                        sendBacklogOrder();
+                    }
+                })
+                .catch((error) => console.error(error));
+        });
     });
 }
 

@@ -1,6 +1,9 @@
+{% set currentRoute = app.request.attributes.get('_route') %}
+
 <nav class="header-nav" aria-label="Main navigation">
     <a href="{{ path('app_dashboard') }}" class="header-nav__brand">Cockpit</a>
     <div class="header-nav__links">
-        <a href="{{ path('app_task_index') }}" class="header-nav__link{{ app.request.attributes.get('_route') starts with 'app_task_' ? ' is-active' : '' }}">Tasks</a>
+        <a href="{{ path('app_finance_index') }}" class="header-nav__link{{ currentRoute starts with 'app_finance_' ? ' is-active' : '' }}">Finance</a>
+        <a href="{{ path('app_task_index') }}" class="header-nav__link{{ currentRoute starts with 'app_task_' ? ' is-active' : '' }}">Tasks</a>
     </div>
 </nav>

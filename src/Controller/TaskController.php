@@ -267,6 +267,57 @@ class TaskController extends AbstractController
         return $this->redirectAfterTaskAction($redirectBoardId ? (int) $redirectBoardId : null);
     }
 
+    #[Route(path: '/tasks/{id}/move-to-board', name: 'app_task_move_to_board', methods: ['POST'])]
+    public function moveToBoard(
+        Task $task,
+        Request $request,
+        BoardRepository $boardRepository,
+        ColumnRepository $columnRepository,
+        TaskRepository $taskRepository,
+        EntityManagerInterface $entityManager
+    ): JsonResponse {
+        if ($task->getBoard() || $task->getBoardColumn()) {
+            return new JsonResponse(['error' => 'Only backlog tasks can be moved to boards via drag-and-drop.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        try {
+            $payload = $request->toArray();
+        } catch (\Throwable) {
+            return new JsonResponse(['error' => 'Invalid payload.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $boardId = (int) ($payload['board_id'] ?? 0);
+        if ($boardId <= 0) {
+            return new JsonResponse(['error' => 'Board is required.'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $board = $boardRepository->find($boardId);
+        if (!$board) {
+            return new JsonResponse(['error' => 'Board not found.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $targetColumn = $columnRepository->findOneBy(['board' => $board], ['position' => 'ASC', 'id' => 'ASC']);
+        if (!$targetColumn) {
+            return new JsonResponse(['error' => 'Target board has no columns.'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $task->setBoard($board);
+        $task->setBoardColumn($targetColumn);
+        $task->setPosition($this->getNextPosition($taskRepository, $board, $targetColumn));
+        $task->setUpdatedAt(new \DateTimeImmutable());
+
+        $entityManager->flush();
+
+        return new JsonResponse([
+            'status' => 'ok',
+            'task' => [
+                'id' => $task->getId(),
+                'board_id' => $board->getId(),
+                'column_id' => $targetColumn->getId(),
+            ],
+        ]);
+    }
+
     #[Route(path: '/tasks/columns/{id}/inline-update', name: 'app_task_column_inline_update', methods: ['POST'])]
     public function inlineUpdateColumn(Column $column, Request $request, EntityManagerInterface $entityManager): JsonResponse
     {

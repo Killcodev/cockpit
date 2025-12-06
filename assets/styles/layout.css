@@ -97,6 +97,15 @@
     color: #ffffff;
 }
 
+.sidebar-link.is-drop-enabled {
+    outline: 1px dashed rgba(255, 255, 255, 0.25);
+}
+
+.sidebar-link.is-drop-target {
+    background-color: rgba(59, 130, 246, 0.35);
+    color: #ffffff;
+}
+
 .sidebar-section {
     margin-bottom: 0.5rem;
 }

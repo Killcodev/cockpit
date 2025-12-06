@@ -28,6 +28,7 @@
                         <a
                             href="{{ path('app_task_board_show', {id: board.id}) }}"
                             class="sidebar-link{{ isCurrentBoard ? ' is-active' : '' }}"
+                            data-board-drop="{{ board.id }}"
                             {% if isCurrentBoard %}aria-current="page"{% endif %}
                         >
                             {{ board.name }}
@@ -40,6 +41,9 @@
         <ul class="sidebar-nav__list">
             <li>
                 <a href="{{ path('app_dashboard') }}" class="sidebar-link{{ currentRoute == 'app_dashboard' ? ' is-active' : '' }}">Dashboard</a>
+            </li>
+            <li>
+                <a href="{{ path('app_finance_index') }}" class="sidebar-link{{ currentRoute starts with 'app_finance_' ? ' is-active' : '' }}">Finance</a>
             </li>
             <li>
                 <a href="{{ path('app_task_index') }}" class="sidebar-link">Tasks</a>
